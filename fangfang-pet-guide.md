@@ -335,6 +335,73 @@ if (normalizedPath.includes('.claude.json')) {
 
 ---
 
+## 更新日志 - 2026-04-03 完整修复
+
+### 最终图案设计
+
+今天的图案经历了多次迭代，最终确定了**5 行经典版**：
+
+```
+    ~~     ← 顶部装饰（防止被删除）
+    ___    ← 小帽子
+   (o o)   ← 开心表情
+    (>)    ← 小鼻子/嘴巴
+    \_/    ← 小脚丫
+```
+
+### 关键修复点
+
+1. **hUK 数据结构定位**
+   - 原始代码中图案存储在 `hUK` 对象中（不是 `RFK`）
+   - 包含 18 个物种键，每个物种有 3 帧 5 行图案
+   - 位置：cli.js 的 11,265,366 字节处
+
+2. **patchHUK 函数重写**
+   - 使用括号匹配算法精确定位 hUK 对象边界
+   - 支持嵌套字符串和转义字符的处理
+   - 直接替换整个 hUK 对象而不是正则匹配
+
+3. **18 个物种键列表**
+   ```javascript
+   const ALL_SPECIES_KEYS = [
+     'iv8', 'rv8', 'ov8', 'av8', 'sv8', 'tv8', 'ev8', 'qT8', 'KT8', '_T8',
+     'zT8', 'YT8', '$T8', 'OT8', 'AT8', 'wT8', 'jT8', 'HT8'
+   ];
+   ```
+
+4. **额外补丁增强**
+   - `companion.stats` 劫持：通过 `Object.defineProperty` 和 `Proxy` 拦截
+   - 全 100 状态值：`DEBUGGING`, `PATIENCE`, `CHAOS`, `WISDOM`, `SNARK` 全部设为 100
+   - 异步读取拦截：同时支持 `fs.readFile` 和 `fs.readFileSync`
+
+### 图案迭代历程
+
+| 版本 | 设计 | 结果 |
+|------|------|------|
+| 5 行 v1 | 带两边空白填充 | 浪费空间 |
+| 4 行版 | 紧凑设计 | 用户反馈不够好看 |
+| 小精灵版 | 带翅膀/头发 | 最终被放弃 |
+| **5 行经典版** | `~~` + `___` + `(o o)` | **最终采用** |
+
+### 验证结果
+
+```
+=== FangFang Patch Verification Summary ===
+1. hUK Pattern Replacement: hUK found at 11265366
+2. FangFang Patterns Count:
+   (o o): 18
+   (- o): 18
+   (> <): 18
+3. Species Keys Validation: All 18 species keys: PRESENT ✓
+4. Pattern Consistency: All species use FangFang patterns: YES ✓
+```
+
+### GitHub 仓库
+
+代码已推送至：https://github.com/fjibj/cc-ff-pet
+
+---
+
 **作者**: 方进  
 **日期**: 2026-04-02 (最后更新：2026-04-03)  
 **标签**: #ClaudeCode #NodeJS #电子宠物 #运行时补丁
