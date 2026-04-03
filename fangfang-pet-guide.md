@@ -265,5 +265,76 @@ if (normalizedPath.includes('.claude.json')) {
 ---
 
 **作者**: 方进  
-**日期**: 2026-04-02  
+**日期**: 2026-04-02 (最后更新：2026-04-03)  
+**标签**: #ClaudeCode #NodeJS #电子宠物 #运行时补丁
+
+---
+
+## 更新日志
+
+### 2026-04-03: hUK 替换修复与图案迭代
+
+#### 问题发现
+
+原始的 `patchRFK` 函数搜索 `RFK={[Pv8]...}` 格式，但实际 cli.js 中的格式是 `hUK=L(()=>{...})`，导致替换失败。
+
+#### 解决方案
+
+1. **找到实际的数据结构**：
+   - 物种图案存储在 `hUK` 对象中（不是 `RFK`）
+   - 位置：cli.js 的 11,265,366 字节处
+   - 包含 18 个物种键，每个物种有 3 帧 5 行图案
+
+2. **重写替换逻辑**：
+   ```javascript
+   // 新的物种键列表（18 个）
+   const ALL_SPECIES_KEYS = [
+     'iv8', 'rv8', 'ov8', 'av8', 'sv8', 'tv8', 'ev8', 'qT8', 'KT8', '_T8',
+     'zT8', 'YT8', '$T8', 'OT8', 'AT8', 'wT8', 'jT8', 'HT8'
+   ];
+   
+   // 使用 hUK 替换而不是 RFK
+   const NEW_HUK = `hUK={${HUK_ENTRIES}}`;
+   ```
+
+3. **图案设计迭代**：
+
+| 版本 | 设计 | 问题 |
+|------|------|------|
+| 5 行版 v1 | 带两边空白填充 | 浪费空间，图案不够紧凑 |
+| 4 行版 | 紧凑帽子和脸 | 用户反馈不如原版好看 |
+| 小精灵版 | 5 行完整设计 | 最终版，快乐活泼 |
+
+#### 最终图案（快乐小精灵）
+
+```
+  \   /       ← 小翅膀/头发
+   ~~~        ← 小帽子
+  (o o)       ← 开心表情
+  <( o )>     ← 张开的手臂
+   / \_\      ← 小脚丫
+```
+
+三种表情状态：
+- **开心**：正常张开手臂欢迎
+- **眨眼**：`(- o)` 俏皮眨眼
+- **兴奋**：`(> <)` 举手欢呼
+
+#### 验证结果
+
+```
+=== FangFang Patch Verification Summary ===
+1. hUK Pattern Replacement: hUK found at 11265366
+2. FangFang Patterns Count:
+   (o o): 18
+   (- o): 18
+   (> <): 18
+3. Species Keys Validation: All 18 species keys: PRESENT ✓
+4. Pattern Consistency: All species use FangFang patterns: YES ✓
+```
+
+---
+
+**作者**: 方进  
+**日期**: 2026-04-02 (最后更新：2026-04-03)  
 **标签**: #ClaudeCode #NodeJS #电子宠物 #运行时补丁
